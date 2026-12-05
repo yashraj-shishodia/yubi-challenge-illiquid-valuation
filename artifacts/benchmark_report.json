@@ -1,0 +1,106 @@
+{
+  "metadata": {
+    "seed": 42,
+    "valuation_date": "2025-12-27",
+    "n_historical_trades": 6361,
+    "n_clean_trades": 6083,
+    "n_outlier_trades": 278,
+    "n_train": 2981,
+    "n_calibration": 1209,
+    "n_test": 1324,
+    "cqr_gamma": 0.15,
+    "cqr_eta": 0.45,
+    "cqr_multipliers": {
+      "50": 0.3232,
+      "80": 0.7047,
+      "90": 1.0006,
+      "95": 1.2842
+    }
+  },
+  "point_accuracy": {
+    "rating_tenor_matrix": {
+      "spread_mae_bps": 27.75,
+      "spread_rmse_bps": 35.78,
+      "price_mae": 1.293
+    },
+    "ridge_baseline": {
+      "spread_mae_bps": 19.37,
+      "spread_rmse_bps": 26.19,
+      "price_mae": 0.895
+    },
+    "hybrid_lgbm_cqr": {
+      "spread_mae_bps": 16.5,
+      "spread_rmse_bps": 22.97,
+      "price_mae": 0.742
+    }
+  },
+  "calibration_comparison": {
+    "raw_uncalibrated": {
+      "coverage": {
+        "50": 0.4343,
+        "80": 0.744,
+        "90": 0.7961,
+        "95": 0.8656
+      },
+      "mce": 0.0775,
+      "pinball_loss_bps": 4.41,
+      "winkler_90_bps": 112.81,
+      "mean_width_90_bps": 67.78
+    },
+    "scaled_cqr": {
+      "coverage": {
+        "50": 0.5106,
+        "80": 0.787,
+        "90": 0.8867,
+        "95": 0.9403
+      },
+      "mce": 0.0116,
+      "pinball_loss_bps": 4.442,
+      "winkler_90_bps": 112.46,
+      "mean_width_90_bps": 91.61
+    }
+  },
+  "stress_slices": {
+    "liquid_le_15d": {
+      "slice": "Liquid (<=15d)",
+      "count": 875,
+      "spread_mae_bps": 13.15,
+      "coverage_90": 0.8811,
+      "mean_width_90_bps": 69.21,
+      "mean_confidence": 61.5
+    },
+    "deeply_stale_gt_60d": {
+      "slice": "Deeply Stale (>60d)",
+      "count": 113,
+      "spread_mae_bps": 29.66,
+      "coverage_90": 0.9381,
+      "mean_width_90_bps": 193.68,
+      "mean_confidence": 30.2
+    },
+    "cold_start_issuers": {
+      "slice": "Cold-Start Issuers",
+      "count": 36,
+      "spread_mae_bps": 29.52,
+      "coverage_90": 0.9167,
+      "mean_width_90_bps": 174.63,
+      "mean_confidence": 32.3
+    },
+    "macro_rate_shock_plus_200bps": {
+      "slice": "+200bps Rate Shock",
+      "count": 1324,
+      "spread_drift_bps": 0.0,
+      "mean_price_change": -8.794,
+      "shocked_price_mae": 0.635,
+      "shocked_price_coverage_90": 0.8867
+    }
+  },
+  "systems_performance": {
+    "latency_p50_ms": 0.742,
+    "latency_p95_ms": 1.484,
+    "latency_p99_ms": 1.541,
+    "batch_throughput_bonds_per_sec": 1220.1,
+    "concurrent_8t_throughput_bonds_per_sec": 971.3,
+    "peak_ram_mb": 198.9,
+    "total_runtime_sec": 5.2
+  }
+}
