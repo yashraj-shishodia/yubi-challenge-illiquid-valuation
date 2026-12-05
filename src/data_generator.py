@@ -7,7 +7,6 @@ from datetime import date, timedelta
 from typing import Dict, List, Sequence, Tuple
 import numpy as np
 
-from src.comparables import RATING_PRIOR_SPREAD_BPS
 from src.curve import NelsonSiegelSvenssonCurve, default_indian_gsec_curve
 from src.pricer import price_from_spread, year_fraction
 from src.schemas import (
@@ -18,6 +17,20 @@ from src.schemas import (
     RATING_TO_INT,
     Seniority,
 )
+
+# Simulator structural credit-spread curve by rating (used purely for synthetic ground truth)
+RATING_PRIOR_SPREAD_BPS: Dict[int, float] = {
+    0: 42.0,   # AAA
+    1: 68.0,   # AA+
+    2: 95.0,   # AA
+    3: 130.0,  # AA-
+    4: 175.0,  # A+
+    5: 225.0,  # A
+    6: 280.0,  # A-
+    7: 345.0,  # BBB+
+    8: 420.0,  # BBB
+    9: 510.0,  # BBB-
+}
 
 SECTORS: Tuple[str, ...] = (
     "PSU",

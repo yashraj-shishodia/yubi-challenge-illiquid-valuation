@@ -14,19 +14,8 @@ from src.schemas import (
     SENIORITY_TO_INT,
 )
 
-# Rating-based fallback prior spreads (bps) for extreme cold-start cases with zero comps
-RATING_PRIOR_SPREAD_BPS: Dict[int, float] = {
-    0: 42.0,   # AAA
-    1: 68.0,   # AA+
-    2: 95.0,   # AA
-    3: 130.0,  # AA-
-    4: 175.0,  # A+
-    5: 225.0,  # A
-    6: 280.0,  # A-
-    7: 345.0,  # BBB+
-    8: 420.0,  # BBB
-    9: 510.0,  # BBB-
-}
+# Neutral floor only used when an entirely empty trade tape is supplied
+_EMPTY_TAPE_DISPERSION_BPS = 35.0
 
 
 @dataclass(frozen=True)
@@ -128,13 +117,12 @@ class ComparableMatrixPricer:
     ) -> ComparableEstimate:
         """Compute causally strict, outlier-clipped comparable spread summary for one bond."""
         r_b = RATING_TO_INT[bond.rating]
-        prior = RATING_PRIOR_SPREAD_BPS[r_b] + 2.5 * max(tenor_years - 3.0, 0.0)
 
         if self.n_trades == 0:
             days_stale = float(bond.days_stale) if bond.days_stale is not None else 180.0
             return ComparableEstimate(
-                comp_spread_bps=prior,
-                comp_dispersion_bps=35.0,
+                comp_spread_bps=0.0,
+                comp_dispersion_bps=_EMPTY_TAPE_DISPERSION_BPS,
                 n_eff=0.0,
                 days_stale=days_stale,
                 n_inliers=0,
@@ -172,13 +160,16 @@ class ComparableMatrixPricer:
 
         if not np.any(local_mask):
             return ComparableEstimate(
-                comp_spread_bps=prior,
-                comp_dispersion_bps=35.0,
+                comp_spread_bps=0.0,
+                comp_dispersion_bps=_EMPTY_TAPE_DISPERSION_BPS,
                 n_eff=0.0,
                 days_stale=days_stale,
                 n_inliers=0,
                 n_rejected_outliers=0,
             )
+
+        causal_spreads = self._spread[causal_mask]
+        empirical_prior = float(np.median(causal_spreads)) if len(causal_spreads) > 0 else 0.0
 
         idx_pool = np.flatnonzero(local_mask)
         d_rat = np.abs(self._rat[idx_pool] - r_b).astype(np.float64)
@@ -208,13 +199,13 @@ class ComparableMatrixPricer:
             limit = max(self.mad_z_thresh * sigma_mad, 40.0)
             inlier_mask = (np.abs(spreads - med) <= limit) & (spreads >= 0.0)
         else:
-            inlier_mask = (spreads >= 0.0) & (spreads <= max(prior * 3.0, 900.0))
+            inlier_mask = (spreads >= 0.0) & (spreads <= max(empirical_prior * 3.5, 900.0))
 
         n_rejected = int(len(spreads) - int(np.sum(inlier_mask)))
         if not np.any(inlier_mask):
             return ComparableEstimate(
-                comp_spread_bps=prior,
-                comp_dispersion_bps=35.0,
+                comp_spread_bps=max(empirical_prior, 0.0),
+                comp_dispersion_bps=_EMPTY_TAPE_DISPERSION_BPS,
                 n_eff=0.0,
                 days_stale=days_stale,
                 n_inliers=0,

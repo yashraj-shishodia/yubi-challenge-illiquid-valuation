@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Sequence, Tuple
 import numpy as np
 
 from src.calibration import IlliquidValuationEngine, NOMINAL_LEVELS, ScaledCQRCalibrator
-from src.comparables import ComparableMatrixPricer, RATING_PRIOR_SPREAD_BPS
+from src.comparables import ComparableMatrixPricer
 from src.data_generator import SimulatedMarketDataset, ValuationObservation, generate_market_dataset
 from src.model import HybridSpreadModel, build_feature_matrix
 from src.pricer import price_from_spread, year_fraction
@@ -60,10 +60,11 @@ def _rating_tenor_baseline(
         t_bucket = 0 if ten < 3.0 else (1 if ten < 7.0 else 2)
         buckets.setdefault((r_idx, t_bucket), []).append(obs.true_spread_bps)
 
+    global_mean = float(np.mean([o.true_spread_bps for o in train_obs])) if train_obs else 0.0
     rating_means: Dict[int, float] = {}
     for r_idx in range(10):
         vals = [v for (r, _), arr in buckets.items() if r == r_idx for v in arr]
-        rating_means[r_idx] = float(np.mean(vals)) if vals else RATING_PRIOR_SPREAD_BPS[r_idx]
+        rating_means[r_idx] = float(np.mean(vals)) if vals else global_mean
 
     preds = np.empty(len(test_obs), dtype=np.float64)
     for i, obs in enumerate(test_obs):

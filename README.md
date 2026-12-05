@@ -50,16 +50,16 @@ Instead of predicting bond prices directly, the engine models **credit spread (b
 make setup
 make run
 ```
-This runs the full train, calibration, evaluation, stress-test, and profiling pipeline in ~5.2 seconds and generates:
-- [artifacts/benchmark_report.json](file:///Users/yashrajshishodia/Desktop/yubi/artifacts/benchmark_report.json)
-- [artifacts/valuation_dashboard.html](file:///Users/yashrajshishodia/Desktop/yubi/artifacts/valuation_dashboard.html) (self-contained interactive HTML report with zero external CDN calls)
+This runs the full train, calibration, evaluation, stress-test, and profiling pipeline in ~5.5 seconds and generates:
+- [artifacts/benchmark_report.json](artifacts/benchmark_report.json)
+- [artifacts/valuation_dashboard.html](artifacts/valuation_dashboard.html) (self-contained interactive HTML report with zero external CDN calls)
 
 ### 2. Docker Execution
 ```bash
 docker build -t yubi-valuation . && docker run --rm yubi-valuation
 ```
 
-### 3. Score Unseen External Instruments
+### 3. Score Unseen External Instruments (CSV or JSON)
 ```bash
 python -m src.cli --mode score --input-file samples/unseen_bonds.csv --output-file artifacts/unseen_predictions.json
 ```
@@ -75,4 +75,4 @@ make test
 - **No-Arbitrage Monotonicity:** Spread quantiles are strictly non-negative (`>= 0`) and nested (`95 >= 90 >= 80 >= 50`), mapping monotonically into reversed price bounds (`P_low <= P_mid <= P_high`).
 - **Epistemic Staleness Monotonicity:** Increasing `days_stale` or lowering `n_eff` strictly widens spread intervals and lowers the 0–100 confidence score.
 - **Temporal Causality & Outlier Resilience:** Strict `trade_date < valuation_date` filtering and MAD clipping reject `+500 bps` fat-finger trades without corrupting valuation anchors.
-- **Thread-Safe Determinism:** 8-thread concurrent scoring produces bit-exact outputs identical to single-threaded execution (`p99 = 1.541 ms`, `1,220.1 bonds/s` batch).
+- **Thread-Safe Determinism:** 8-thread concurrent scoring produces bit-exact outputs identical to single-threaded execution (`p99 = 1.535 ms`, `1,162.6 bonds/s` batch).

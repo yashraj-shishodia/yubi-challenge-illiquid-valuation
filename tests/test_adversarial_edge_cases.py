@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
+import json
 import math
 from pathlib import Path
+import tempfile
 import numpy as np
 import pytest
 
-from src.cli import load_bonds_from_csv
+from src.cli import load_bonds_from_csv, load_bonds_from_file, run_score_mode
 from src.comparables import ComparableMatrixPricer
 from src.curve import default_indian_gsec_curve
 from src.data_generator import generate_market_dataset
@@ -165,3 +167,49 @@ def test_multithreaded_bit_exact_determinism(trained_bundle) -> None:
         )
 
     assert concurrent_results == single_results
+
+
+def test_empty_comparable_tape_and_json_cli_scoring() -> None:
+    """Empty trade tape must remain finite, and JSON external scoring must work cleanly."""
+    empty_pricer = ComparableMatrixPricer([])
+    target = BondInstrument(
+        bond_id="EMPTY_TAPE_BOND",
+        issuer_id="UNSEEN",
+        rating="A",
+        sector="Power",
+        seniority="Senior Unsecured",
+        issue_date=date(2023, 1, 1),
+        maturity_date=date(2028, 1, 1),
+        coupon_rate=0.09,
+        coupon_frequency=2,
+    )
+    est = empty_pricer.estimate_bond(target, date(2025, 12, 27), 2.0)
+    assert est.comp_spread_bps == 0.0
+    assert est.n_eff == 0.0
+    assert est.days_stale == 180.0
+
+    # Verify JSON input scoring works end-to-end
+    sample_json = [
+        {
+            "bond_id": "JSON_EXT_01",
+            "issuer_id": "COLD_JSON_ISS",
+            "rating": "AA-",
+            "sector": "NBFC",
+            "issue_date": "2023-04-01",
+            "maturity_date": "2029-04-01",
+            "coupon_rate": 0.088,
+            "coupon_frequency": 2,
+            "days_stale": 95,
+        }
+    ]
+    with tempfile.TemporaryDirectory() as tmpdir:
+        in_path = Path(tmpdir) / "ext_bonds.json"
+        out_path = Path(tmpdir) / "ext_out.json"
+        in_path.write_text(json.dumps(sample_json), encoding="utf-8")
+        loaded = load_bonds_from_file(in_path)
+        assert len(loaded) == 1
+        outputs = run_score_mode(in_path, out_path, seed=42)
+        assert len(outputs) == 1
+        assert out_path.exists()
+        assert math.isfinite(outputs[0].clean_price)
+        assert outputs[0].credit_spread_bps >= 0.0

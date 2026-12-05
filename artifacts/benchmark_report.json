@@ -95,12 +95,12 @@
     }
   },
   "systems_performance": {
-    "latency_p50_ms": 0.742,
-    "latency_p95_ms": 1.484,
-    "latency_p99_ms": 1.541,
-    "batch_throughput_bonds_per_sec": 1220.1,
-    "concurrent_8t_throughput_bonds_per_sec": 971.3,
-    "peak_ram_mb": 198.9,
-    "total_runtime_sec": 5.2
+    "latency_p50_ms": 0.778,
+    "latency_p95_ms": 1.508,
+    "latency_p99_ms": 1.535,
+    "batch_throughput_bonds_per_sec": 1162.6,
+    "concurrent_8t_throughput_bonds_per_sec": 955.8,
+    "peak_ram_mb": 201.0,
+    "total_runtime_sec": 5.52
   }
 }
