@@ -2,7 +2,7 @@
 **Candidate Name:** Yashraj Shishodia
 **Institution & Roll Identifier:** Vellore Institute of Technology | 23BCE10491
 **GitHub Repository Link:** https://github.com/yashraj-shishodia/yubi-challenge-illiquid-valuation
-**Target Commit Hash:** [PENDING_SHA]
+**Target Commit Hash:** dabd7b60fed91d944ca9c0315a5219b88dd45382
 
 ## 1. Problem Definition
 Illiquid Indian corporate bonds often trade 60–180 days apart, causing stale valuations, cold-start blind spots, and skewed averages from fat-finger prints. Predicting bond prices directly violates no-arbitrage bounds under rate shifts and conflates coupon math with credit risk. We model **credit spread (bps over sovereign G-Sec zero curve)**, calibrate multi-horizon intervals under staleness, and map spreads via an exact deterministic pricer.
